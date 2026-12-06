@@ -16,4 +16,4 @@ Huntsman — https://github.com/TulipFarm/huntsman
 
 Firecrawl-compatible API shapes are reproduced for client compatibility; no Firecrawl source code is included. Firecrawl itself is AGPL-3.0 and is not vendored here.
 
-Imagio integration code (api/, sidecars/imagio, docs/) is Apache-2.0 unless stated otherwise.
+if-crawl integration code (api/, sidecars/, tests/, docs/) is Apache-2.0 unless stated otherwise.

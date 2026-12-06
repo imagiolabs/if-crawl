@@ -1,11 +1,13 @@
 {
-  "name": "if-crawl-crawlee-sidecar",
-  "version": "0.1.0",
+  "name": "if-crawl-crawlee-engine",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22.15.0" },
   "dependencies": {
+    "@crawlee/playwright": "^4.0.0",
     "express": "^4.18.0",
-    "crawlee": "^3.11.0"
+    "playwright": "^1.56.0"
   },
   "scripts": { "start": "node main.js" }
 }

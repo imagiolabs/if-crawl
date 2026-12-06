@@ -10,27 +10,39 @@ services:
       HUNTSMAN_PER_HOST: "2"
       HUNTSMAN_OBEY_ROBOTS: "true"
       HUNTSMAN_ALLOW_PRIVATE: "false"
+      HUNTSMAN_MCP: "true"
+      HUNTSMAN_CACHE_TTL: 1h
       HUNTSMAN_DB: /data/huntsman.db
+      HUNTSMAN_TOKEN: ${HUNTSMAN_TOKEN:-}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - huntsman-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     restart: unless-stopped
 
   crawl4ai-sidecar:
     build:
-      context: ./sidecars/crawl4ai
+      context: .
+      dockerfile: sidecars/crawl4ai/Dockerfile
     container_name: if-crawl-crawl4ai
     environment:
-      IMAGIO_API_TOKEN: ${IMAGIO_API_TOKEN:-}
+      IFCRAWL_CRAWL4AI_VENDOR: /vendor/crawl4ai
     ports:
       - "127.0.0.1:8082:8080"
     restart: unless-stopped
 
   crawlee-sidecar:
     build:
-      context: ./sidecars/crawlee
+      context: .
+      dockerfile: sidecars/crawlee/Dockerfile
     container_name: if-crawl-crawlee
+    environment:
+      IFCRAWL_CRAWLEE_MAX_ACTIVE: "2"
     ports:
       - "127.0.0.1:8083:8080"
     restart: unless-stopped
@@ -45,12 +57,21 @@ services:
       CRAWL4AI_URL: http://crawl4ai-sidecar:8080
       CRAWLEE_URL: http://crawlee-sidecar:8080
       IMAGIO_API_TOKEN: ${IMAGIO_API_TOKEN:-}
+      IFCRAWL_ENGINES: ${IFCRAWL_ENGINES:-huntsman,crawl4ai,crawlee}
+      IFCRAWL_CACHE_TTL: ${IFCRAWL_CACHE_TTL:-3600}
+      IFCRAWL_RATE_LIMIT: ${IFCRAWL_RATE_LIMIT:-120}
+      IFCRAWL_ENGINE_TIMEOUT: ${IFCRAWL_ENGINE_TIMEOUT:-60}
     ports:
       - "8081:8080"
     depends_on:
       - huntsman
       - crawl4ai-sidecar
       - crawlee-sidecar
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
     restart: unless-stopped
 
 volumes:
