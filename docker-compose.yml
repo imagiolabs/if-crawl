@@ -1,0 +1,57 @@
+services:
+  huntsman:
+    build:
+      context: ./vendor/huntsman
+      dockerfile: Dockerfile
+    container_name: imagio-huntsman
+    environment:
+      HUNTSMAN_ADDR: 0.0.0.0:8080
+      HUNTSMAN_WORKERS: "8"
+      HUNTSMAN_PER_HOST: "2"
+      HUNTSMAN_OBEY_ROBOTS: "true"
+      HUNTSMAN_ALLOW_PRIVATE: "false"
+      HUNTSMAN_DB: /data/huntsman.db
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - huntsman-data:/data
+    restart: unless-stopped
+
+  crawl4ai-sidecar:
+    build:
+      context: ./sidecars/crawl4ai
+    container_name: imagio-crawl4ai
+    environment:
+      IMAGIO_API_TOKEN: ${IMAGIO_API_TOKEN:-}
+    ports:
+      - "127.0.0.1:8082:8080"
+    restart: unless-stopped
+
+  crawlee-sidecar:
+    build:
+      context: ./sidecars/crawlee
+    container_name: imagio-crawlee
+    ports:
+      - "127.0.0.1:8083:8080"
+    restart: unless-stopped
+
+  imagio-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: imagio-crawl-api
+    environment:
+      HUNTSMAN_URL: http://huntsman:8080
+      CRAWL4AI_URL: http://crawl4ai-sidecar:8080
+      CRAWLEE_URL: http://crawlee-sidecar:8080
+      IMAGIO_API_TOKEN: ${IMAGIO_API_TOKEN:-}
+    ports:
+      - "8081:8080"
+    depends_on:
+      - huntsman
+      - crawl4ai-sidecar
+      - crawlee-sidecar
+    restart: unless-stopped
+
+volumes:
+  huntsman-data:

@@ -1,0 +1,19 @@
+Imagio Crawl — third-party notices
+==================================
+
+This product includes software from the following projects. Their licenses are reproduced in vendor/<project>/LICENSE where available.
+
+Crawl4AI — https://github.com/unclecode/crawl4ai
+  Apache License 2.0.
+  Required attribution: "This product includes software developed by UncleCode (https://x.com/unclecode) as part of the Crawl4AI project (https://github.com/unclecode/crawl4ai)."
+
+Crawlee — https://github.com/apify/crawlee
+  Apache License 2.0. Maintained by Apify.
+
+Huntsman — https://github.com/TulipFarm/huntsman
+  Apache License 2.0.
+  Huntsman ships and runs Lightpanda (AGPL-3.0, unmodified, separate process) and EasyList filter lists (GPLv3 / CC BY-SA 3.0). See vendor/huntsman/NOTICE for the full upstream notice.
+
+Firecrawl-compatible API shapes are reproduced for client compatibility; no Firecrawl source code is included. Firecrawl itself is AGPL-3.0 and is not vendored here.
+
+Imagio integration code (api/, sidecars/imagio, docs/) is Apache-2.0 unless stated otherwise.

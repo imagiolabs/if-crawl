@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+*.log
+*.db
+*.sqlite
+data/
+.playwright/
+.DS_Store

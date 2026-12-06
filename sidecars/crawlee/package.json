@@ -1,0 +1,11 @@
+{
+  "name": "imagio-crawlee-sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "express": "^4.18.0",
+    "crawlee": "^3.11.0"
+  },
+  "scripts": { "start": "node main.js" }
+}
