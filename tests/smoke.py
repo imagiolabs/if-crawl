@@ -21,7 +21,7 @@ for token in ["UncleCode", "Crawl4AI", "Apify", "Crawlee", "TulipFarm", "Huntsma
 print("PASS NOTICE attributions" if not fail else "FAIL NOTICE")
 
 compose = open(os.path.join(ROOT, "docker-compose.yml"), encoding="utf-8").read()
-for svc in ["huntsman:", "crawl4ai-sidecar:", "crawlee-sidecar:", "imagio-api:"]:
+for svc in ["huntsman:", "crawl4ai-sidecar:", "crawlee-sidecar:", "if-crawl-api:"]:
     if svc not in compose:
         fail.append(f"compose missing {svc}")
 print("PASS compose services")

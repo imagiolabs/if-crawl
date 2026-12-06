@@ -3,7 +3,7 @@ services:
     build:
       context: ./vendor/huntsman
       dockerfile: Dockerfile
-    container_name: imagio-huntsman
+    container_name: if-crawl-huntsman
     environment:
       HUNTSMAN_ADDR: 0.0.0.0:8080
       HUNTSMAN_WORKERS: "8"
@@ -20,7 +20,7 @@ services:
   crawl4ai-sidecar:
     build:
       context: ./sidecars/crawl4ai
-    container_name: imagio-crawl4ai
+    container_name: if-crawl-crawl4ai
     environment:
       IMAGIO_API_TOKEN: ${IMAGIO_API_TOKEN:-}
     ports:
@@ -30,16 +30,16 @@ services:
   crawlee-sidecar:
     build:
       context: ./sidecars/crawlee
-    container_name: imagio-crawlee
+    container_name: if-crawl-crawlee
     ports:
       - "127.0.0.1:8083:8080"
     restart: unless-stopped
 
-  imagio-api:
+  if-crawl-api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: imagio-crawl-api
+    container_name: if-crawl-api
     environment:
       HUNTSMAN_URL: http://huntsman:8080
       CRAWL4AI_URL: http://crawl4ai-sidecar:8080

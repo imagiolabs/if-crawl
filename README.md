@@ -1,6 +1,6 @@
-# Imagio Crawl
+# if-crawl — Imagine further = if
 
-A self-hosted, Firecrawl-compatible scraping service assembled from three Apache-2.0 open-source projects, with an Imagio x402 billing contract for per-call sale through the Imagio relay.
+A self-hosted, Firecrawl-compatible crawling API assembled from three Apache-2.0 open-source projects. `if-crawl` is the orchestrator and public product name; Huntsman, Crawl4AI and Crawlee are engines behind it. An Imagio x402 billing contract enables per-call sale through the Imagio relay.
 
 This is **an integration and redistribution**, not a claim that all code was written by Imagio Labs. See `NOTICE` and `vendor/*/LICENSE` for the required upstream attributions.
 
@@ -16,7 +16,7 @@ Upstream source trees are vendored under `vendor/` with generated website docs, 
 
 ## Unified API
 
-`POST /v1/scrape` accepts a Firecrawl-style body plus an `engine` selector:
+`POST /v1/scrape` accepts a Firecrawl-style body plus an `engine` selector: `auto` (default, ordered fallback Huntsman → Crawl4AI → Crawlee), `huntsman`, `crawl4ai` or `crawlee`.
 
 ```json
 {

@@ -1,7 +1,7 @@
-"""Imagio Crawl unified API.
+"""if-crawl unified API — Imagine further = if.
 
-Firecrawl-compatible surface with a selectable engine (Huntsman, Crawl4AI, Crawlee).
-No proxy pool, CAPTCHA bypass or private-network access is provided.
+Firecrawl-compatible surface with a selectable engine (Huntsman, Crawl4AI, Crawlee)
+or engine=auto with ordered fallback. No proxy pool, CAPTCHA bypass or private-network access.
 """
 import ipaddress
 import os
@@ -14,7 +14,7 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Imagio Crawl", version="0.1.0")
+app = FastAPI(title="if-crawl", description="Imagine further = if. Unified crawling API over Huntsman, Crawl4AI and Crawlee.", version="0.1.0")
 
 HUNTSMAN_URL = os.getenv("HUNTSMAN_URL", "http://127.0.0.1:8080").rstrip("/")
 CRAWL4AI_URL = os.getenv("CRAWL4AI_URL", "http://127.0.0.1:8082").rstrip("/")
@@ -26,11 +26,12 @@ ENGINES = {
     "crawl4ai": CRAWL4AI_URL,
     "crawlee": CRAWLEE_URL,
 }
+AUTO_ORDER = ["huntsman", "crawl4ai", "crawlee"]
 
 
 class ScrapeRequest(BaseModel):
     url: str
-    engine: str = Field(default="huntsman", pattern="^(huntsman|crawl4ai|crawlee)$")
+    engine: str = Field(default="auto", pattern="^(auto|huntsman|crawl4ai|crawlee)$")
     formats: list[str] = Field(default_factory=lambda: ["markdown"])
     onlyMainContent: bool = True
     waitFor: int = 0
@@ -103,6 +104,7 @@ def normalize(engine: str, payload: dict) -> dict:
     data = payload.get("data", payload)
     return {
         "success": True,
+        "service": "if-crawl",
         "id": payload.get("id") or uuid.uuid4().hex,
         "cached": bool(payload.get("cached", False)),
         "data": {
@@ -119,7 +121,7 @@ def normalize(engine: str, payload: dict) -> dict:
 
 @app.get("/health")
 async def health():
-    result = {"status": "ok", "engines": {}}
+    result = {"status": "ok", "service": "if-crawl", "engines": {}}
     async with httpx.AsyncClient(timeout=4.0) as client:
         for name, base in ENGINES.items():
             try:
@@ -142,11 +144,16 @@ async def scrape(body: ScrapeRequest, authorization: str | None = Header(default
         "timeout": body.timeout,
         "maxAge": body.maxAge,
     }
-    if body.engine == "huntsman":
-        result = await call_engine("huntsman", "/v1/scrape", payload)
-    else:
-        result = await call_engine(body.engine, "/scrape", payload)
-    return normalize(body.engine, result)
+    order = AUTO_ORDER if body.engine == "auto" else [body.engine]
+    last = None
+    for engine in order:
+        try:
+            path = "/v1/scrape" if engine == "huntsman" else "/scrape"
+            result = await call_engine(engine, path, payload)
+            return normalize(engine, result)
+        except HTTPException as e:
+            last = e
+    raise last or HTTPException(status_code=502, detail="all engines failed")
 
 
 @app.post("/v1/batch")
